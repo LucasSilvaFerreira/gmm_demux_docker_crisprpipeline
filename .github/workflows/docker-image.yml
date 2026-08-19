@@ -41,6 +41,8 @@ jobs:
       if: github.event_name == 'push'
       run: |
         IMG=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-        docker tag my-image-name:$(date +%s) ${IMG}:latest
-        docker tag my-image-name:$(date +%s) ${IMG}:${{ github.sha }}
+        # Reuse the tag produced by the Build step ($(date +%s) differs across steps)
+        TAG=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep '^my-image-name:' | head -n1 | cut -d: -f2)
+        docker tag my-image-name:${TAG} ${IMG}:latest
+        docker tag my-image-name:${TAG} ${IMG}:${{ github.sha }}
         docker push --all-tags ${IMG}
