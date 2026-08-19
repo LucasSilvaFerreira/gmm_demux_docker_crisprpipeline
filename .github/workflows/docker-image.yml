@@ -40,6 +40,7 @@ jobs:
     - name: Push to GitHub Container Registry
       if: github.event_name == 'push'
       run: |
-        docker tag my-image-name:$(date +%s) ghcr.io/${{ github.repository }}:latest
-        docker tag my-image-name:$(date +%s) ghcr.io/${{ github.repository }}:${{ github.sha }}
-        docker push --all-tags ghcr.io/${{ github.repository }}
+        IMG=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+        docker tag my-image-name:$(date +%s) ${IMG}:latest
+        docker tag my-image-name:$(date +%s) ${IMG}:${{ github.sha }}
+        docker push --all-tags ${IMG}
